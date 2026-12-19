@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SWS Custom Hood Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-slate-100 text-slate-800 p-3 lg:p-5">
+
+    <div class="w-full mx-auto app-shell">
+        <header class="mb-5 border-b border-slate-300 pb-3 flex justify-between items-center">
+            <div class="no-print">
+                <h1 class="text-3xl font-bold text-slate-900">SWS Custom Hood Generator</h1>
+                <p class="text-slate-500">Square Profile, 2-Sided &amp; 3-Sided Evo, 2-Piece Split, Fascia, Sheet Nesting &amp; Cutting Pattern</p>
+            </div>
+            <div class="text-right text-xs text-slate-400 no-print">
+                <p>v10.1 | Modular + Dedicated 2-Page Print</p>
+            </div>
+            <div class="hidden print-only-flex w-full justify-between items-center text-xs">
+                <div>
+                    <span class="uppercase font-bold text-slate-500 text-[9px] mr-1.5">Drawing Reference:</span>
+                    <span id="printHeaderUserRef" class="font-mono font-bold text-sm text-black">—</span>
+                </div>
+                <div class="text-right">
+                    <span class="uppercase font-bold text-slate-500 text-[9px] mr-1.5">Unique ID:</span>
+                    <span id="printHeaderUniqueId" class="font-mono font-bold text-sm text-black">--</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 main-layout-grid">
+
+            <!-- Controls (Left Side) -->
+            <div class="xl:col-span-3 space-y-5 no-print">
+                <div class="bg-white p-5 rounded-lg shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between mb-4 border-b pb-2">
+                        <h2 class="font-bold text-lg text-slate-700">End Plate Dimensions</h2>
+                        <button id="settingsBtn" type="button" title="Advanced Settings &amp; Stocked Sheets" class="p-1.5 px-2.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 hover:text-slate-900 hover:border-slate-300 transition flex items-center gap-1.5 text-xs font-semibold">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                            <span>Settings</span>
+                        </button>
+                    </div>
+
+                    <!-- Drawing Reference Input + Unique ID -->
+                    <div class="mb-4">
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Drawing Reference (PDF)</label>
+                        <input type="text" id="drawingRefInput" placeholder="e.g. JOB-1042 / Plot 4" class="w-full p-2 bg-slate-50 border border-slate-300 rounded font-mono text-sm text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none transition">
+                        <div class="flex items-center justify-between mt-1.5 px-2 py-1 bg-slate-50 border border-slate-200 rounded text-[11px]">
+                            <span class="text-slate-500">Unique ID: <strong id="uniqueRefDisplay" class="font-mono text-slate-800">--</strong></span>
+                            <button type="button" onclick="refreshUniqueRef()" title="Generate new unique ID" class="text-blue-600 hover:text-blue-800 font-bold px-1">&#8635;</button>
+                        </div>
+                    </div>
+
+                    <!-- Overall Hood Width Input -->
+                    <div class="mb-4">
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Overall Width</label>
+                        <div class="flex items-center">
+                            <input type="number" id="hoodWidthInput" value="3000" step="10" min="100" class="w-full p-2 bg-slate-50 border border-slate-300 rounded font-mono font-bold text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none transition">
+                            <span class="ml-2 text-xs text-slate-500">mm</span>
+                        </div>
+                        <p id="widthSplitHint" class="text-[10px] text-slate-400 mt-1">Prioritizes single-sheet full width</p>
+                    </div>
+
+                    <!-- Hood Type -->
+                    <div class="mb-4">
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Hood Style</label>
+                        <select id="hoodTypeSelect" class="w-full p-2 bg-blue-50 border border-blue-200 text-blue-900 rounded font-medium focus:ring-2 focus:ring-blue-500 outline-none transition">
+                            <option value="3sided" selected>3-Sided (Full Box)</option>
+                            <option value="2sided">2-Sided (Ceiling Fix / L-Shape)</option>
+                            <option value="3sided_evo">3-Sided Evo</option>
+                            <option value="2sided_evo">2-Sided Evo</option>
+                        </select>
+                    </div>
+
+                    <!-- Top Depth -->
+                    <div class="mb-4" id="topSideContainer">
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-xs font-bold uppercase text-slate-500">End Plate Size (Square)</label>
+                            <button id="sidebarResetBtn" type="button" onclick="resetCustomDimensions()" class="hidden text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-300 px-1.5 py-0.5 rounded hover:bg-amber-100 transition">Reset to Standard</button>
+                        </div>
+                        <select id="topSideSelect" class="w-full p-2 bg-slate-50 border border-slate-300 rounded font-medium focus:ring-2 focus:ring-blue-500 outline-none transition">
+                            <option value="250">250 mm</option>
+                            <option value="300" selected>300 mm (Standard)</option>
+                            <option value="350">350 mm</option>
+                            <option value="400">400 mm</option>
+                            <option value="450">450 mm</option>
+                            <option value="500">500 mm</option>
+                            <option value="550">550 mm</option>
+                            <option value="600">600 mm</option>
+                            <option value="custom">Custom...</option>
+                        </select>
+                        <p id="topSideHint" class="text-[10px] text-slate-400 mt-1">Sets Top Depth &amp; Front Height (or click dims on drawing)</p>
+
+                        <!-- Custom Size Inputs -->
+                        <div id="customSizePanel" class="hidden mt-2 p-2.5 bg-blue-50 border border-blue-200 rounded space-y-2">
+                            <div id="customStdInputs" class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-blue-900 mb-0.5">Top Depth</label>
+                                    <div class="flex items-center">
+                                        <input type="number" id="customTopInput" value="300" step="1" min="50" class="w-full p-1.5 bg-white border border-blue-300 rounded text-xs font-mono text-slate-900">
+                                        <span class="ml-1 text-[10px] text-slate-500">mm</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-blue-900 mb-0.5">Front Height</label>
+                                    <div class="flex items-center">
+                                        <input type="number" id="customVertInput" value="300" step="1" min="50" class="w-full p-1.5 bg-white border border-blue-300 rounded text-xs font-mono text-slate-900">
+                                        <span class="ml-1 text-[10px] text-slate-500">mm</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="customEvoInputs" class="hidden">
+                                <label class="block text-[10px] font-bold uppercase text-blue-900 mb-0.5">Custom Evo Size</label>
+                                <div class="flex items-center">
+                                    <input type="number" id="customEvoSizeInput" value="300" step="1" min="80" class="w-full p-1.5 bg-white border border-blue-300 rounded text-xs font-mono text-slate-900">
+                                    <span class="ml-1 text-[10px] text-slate-500">mm</span>
+                                </div>
+                            </div>
+                            <button type="button" onclick="resetCustomDimensions()" class="w-full py-1.5 bg-white border border-blue-300 text-blue-800 hover:bg-blue-100 rounded text-xs font-bold transition">Reset to Standard (300 mm)</button>
+                        </div>
+                    </div>
+
+                    <!-- Feature -->
+                    <div class="mb-4">
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1" id="featureLabel">Wall Upstand</label>
+                        <select id="topFeatureSelect" class="w-full p-2 bg-slate-50 border border-slate-300 rounded font-medium focus:ring-2 focus:ring-blue-500 outline-none transition">
+                            <option value="none">None</option>
+                            <option value="upstand" selected>Standard (Up / Back)</option>
+                            <option value="inverted">Inverted (Down / Fwd)</option>
+                        </select>
+                    </div>
+
+                    <!-- Thickness -->
+                    <div class="mb-4">
+                        <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Thickness (Galv)</label>
+                        <select id="thicknessSelect" class="w-full p-2 bg-slate-50 border border-slate-300 rounded font-medium focus:ring-2 focus:ring-blue-500 outline-none transition">
+                            <option value="0.9">0.9 mm</option>
+                            <option value="1.5">1.5 mm</option>
+                        </select>
+                    </div>
+
+                    <!-- Female, 2-Piece Section & Fascia Toggles -->
+                    <div class="mt-4 pt-4 border-t border-slate-100 space-y-3">
+                        <label id="femaleLabelBox" class="flex items-center justify-between p-3 border border-blue-100 bg-blue-50 rounded-lg cursor-pointer hover:bg-blue-100 transition">
+                            <div class="flex items-center">
+                                <input type="checkbox" id="femaleCheckbox" class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500">
+                                <span class="ml-3 block text-sm font-bold text-blue-900">Add Female Section</span>
+                            </div>
+                            <span id="femaleAutoBadge" class="hidden text-[10px] font-bold uppercase bg-blue-600 text-white px-1.5 py-0.5 rounded">Auto</span>
+                        </label>
+
+                        <label id="splitSectionBox" class="flex items-center justify-between p-3 border border-cyan-200 bg-cyan-50 rounded-lg cursor-pointer hover:bg-cyan-100 transition">
+                            <div class="flex items-center">
+                                <input type="checkbox" id="splitSectionCheckbox" class="w-4 h-4 text-cyan-700 rounded focus:ring-cyan-500">
+                                <div class="ml-3">
+                                    <span class="block text-sm font-bold text-cyan-950">2-Piece Hood (Upper/Lower)</span>
+                                    <span class="block text-[10px] text-cyan-700">25 mm lip on lower section</span>
+                                </div>
+                            </div>
+                            <span id="splitAutoBadge" class="hidden text-[10px] font-bold uppercase bg-cyan-700 text-white px-1.5 py-0.5 rounded">Auto</span>
+                        </label>
+
+                        <!-- Fascia Toggle & Dropdown -->
+                        <div class="border border-orange-200 bg-orange-50/70 rounded-lg overflow-hidden">
+                            <label class="flex items-center p-3 cursor-pointer hover:bg-orange-100/70 transition">
+                                <input type="checkbox" id="fasciaCheckbox" class="w-4 h-4 text-orange-600 rounded focus:ring-orange-500">
+                                <div class="ml-3">
+                                    <span class="block text-sm font-bold text-orange-900">Include Fascia</span>
+                                </div>
+                            </label>
+
+                            <div id="fasciaOptionsPanel" class="hidden px-3 pb-3 pt-2 border-t border-orange-200/80 space-y-2 bg-white/80">
+                                <div>
+                                    <label class="block text-[10px] font-bold uppercase text-orange-800 mb-1">Fascia Style</label>
+                                    <select id="fasciaStyleSelect" class="w-full p-1.5 bg-white border border-orange-200 text-slate-900 rounded text-sm font-medium focus:ring-2 focus:ring-orange-500 outline-none">
+                                        <option value="standard">Standard (1 Bend)</option>
+                                        <option value="c_section">C-Section (2 Bends)</option>
+                                    </select>
+                                </div>
+
+                                <p id="fasciaHeightReadout" class="text-[11px] text-orange-800 bg-orange-50 border border-orange-200/70 rounded px-2 py-1 font-mono">
+                                    Height matches End Plate: 300 mm
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Print Button -->
+                <button onclick="printReport()" class="w-full bg-slate-800 text-white py-4 rounded-lg shadow-lg font-bold hover:bg-slate-700 transition flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"></path><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><path d="M6 14h12v8H6z"></path></svg>
+                    Download / Print PDF Report
+                </button>
+            </div>
+
+            <!-- Drawings (Right Side) -->
+            <div class="xl:col-span-9 space-y-5 drawings-column">
+
+                <!-- Hidden Summary Elements (Kept for screen/JS compatibility, excluded from PDF) -->
+                <div class="hidden print-summary-bar no-print">
+                    <div class="flex justify-between items-center w-full flex-wrap gap-2">
+                        <div class="flex gap-3">
+                            <span><strong>Style:</strong> <span id="printSpecStyle">--</span></span>
+                            <span><strong>Width:</strong> <span id="printSpecWidth">--</span></span>
+                            <span><strong>Mat:</strong> <span id="printSpecMat">--</span></span>
+                            <span><strong>Rad:</strong> <span id="printSpecRad">--</span></span>
+                        </div>
+                        <div class="flex gap-3">
+                            <span id="printMaleContainer">Male: <span id="printMaleOut" class="font-mono font-bold">--</span></span>
+                            <span id="printMaleLowerContainer" class="hidden">M-Low: <span id="printMaleLowerOut" class="font-mono font-bold">--</span></span>
+                            <span id="printFemaleContainer">Fem: <span id="printFemaleOut" class="font-mono font-bold">--</span></span>
+                            <span id="printFemaleLowerContainer" class="hidden">F-Low: <span id="printFemaleLowerOut" class="font-mono font-bold">--</span></span>
+                            <span id="printFasciaContainer">Fascia: <span id="printFasciaOut" class="font-mono font-bold">--</span></span>
+                            <span id="printFemaleFasciaContainer">Fem Fascia: <span id="printFemaleFasciaOut" class="font-mono font-bold">--</span></span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center w-full border-t border-slate-300 pt-1 text-[9.5px]">
+                        <span><strong>Sheet Nesting:</strong> <span id="printStockSummary" class="font-mono">--</span></span>
+                        <span><strong>Est. Material Cost:</strong> <span id="printStockCost" class="font-mono font-bold">--</span></span>
+                    </div>
+                </div>
+
+                <!-- Page 1 Drawings: Section Profile + Plan View | Flat Pattern -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 print-drawings-row">
+
+                    <!-- Left Column: Section Profile + Plan View underneath -->
+                    <div class="space-y-5 left-drawings-col">
+                        <!-- Profile View -->
+                        <div class="bg-white p-1 rounded-xl shadow-sm border border-slate-200 overflow-hidden relative canvas-container profile-card-print">
+                            <div class="bg-slate-50 px-4 py-2 border-b border-slate-100 flex justify-between items-center no-print">
+                                <div>
+                                    <h3 class="font-bold text-slate-700">Section Profile</h3>
+                                    <p class="text-[10px] text-slate-400">Click dims to edit (min 15 mm) &bull; Click bend # to highlight fold &bull; Wheel zoom &bull; Middle-click pan</p>
+                                </div>
+                                <div class="flex gap-1.5">
+                                    <button id="profileResetDimsBtn" onclick="resetCustomDimensions()" title="Reset custom dimensions to standard size" class="px-2.5 h-8 bg-white border border-slate-300 rounded hover:bg-slate-100 font-semibold text-slate-600 text-xs flex items-center justify-center shadow-sm transition">Reset Dims</button>
+                                    <button onclick="resetProfileView()" title="Fit to view" class="px-2 h-8 bg-white border border-slate-300 rounded hover:bg-slate-100 font-semibold text-slate-600 text-xs flex items-center justify-center shadow-sm">Fit</button>
+                                    <button onclick="changeProfileZoom(1.15)" class="w-8 h-8 bg-white border border-slate-300 rounded hover:bg-slate-100 font-bold text-slate-600 text-lg flex items-center justify-center shadow-sm">+</button>
+                                    <button onclick="changeProfileZoom(1/1.15)" class="w-8 h-8 bg-white border border-slate-300 rounded hover:bg-slate-100 font-bold text-slate-600 text-lg flex items-center justify-center shadow-sm">-</button>
+                                </div>
+                            </div>
+                            <div class="hidden print-only text-[10px] font-bold uppercase border-b border-slate-300 px-2 py-0.5">Section Profile</div>
+                            <canvas id="profileCanvas" width="800" height="530" class="w-full select-none"></canvas>
+                        </div>
+
+                        <!-- Plan View (Directly below Section Profile) -->
+                        <div class="bg-white p-1 rounded-xl shadow-sm border border-slate-200 overflow-hidden relative canvas-container plan-card-print">
+                            <div class="bg-slate-50 px-4 py-1.5 border-b border-slate-100 flex justify-between items-center no-print">
+                                <div>
+                                    <h3 class="font-bold text-sm text-slate-700">Plan View (Top-Down Width &amp; Overlaps)</h3>
+                                </div>
+                                <span id="planPieceBadge" class="text-[11px] font-mono font-semibold text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200">1 Piece</span>
+                            </div>
+                            <div class="hidden print-only text-[10px] font-bold uppercase border-b border-slate-300 px-2 py-0.5">Plan View (Top-Down Width &amp; Overlaps)</div>
+                            <canvas id="planCanvas" width="800" height="230" class="w-full select-none"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Flat Pattern View -->
+                    <div class="bg-white p-1 rounded-xl shadow-sm border border-slate-200 overflow-hidden canvas-container flat-card-print flex flex-col">
+                        <div class="bg-slate-50 px-4 py-2 border-b border-slate-100 flex justify-between items-center no-print">
+                            <div>
+                                <h3 class="font-bold text-slate-700">Flat Pattern Layout</h3>
+                                <p class="text-[10px] text-slate-400">Rounded to nearest 0.5 mm &bull; Wheel zoom &bull; Middle-click drag to pan</p>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <button onclick="resetFlatView()" title="Fit to view" class="px-2 h-8 bg-white border border-slate-300 rounded hover:bg-slate-100 font-semibold text-slate-600 text-xs flex items-center justify-center shadow-sm">Fit</button>
+                                <button onclick="changeFlatZoom(1.15)" class="w-8 h-8 bg-white border border-slate-300 rounded hover:bg-slate-100 font-bold text-slate-600 text-lg flex items-center justify-center shadow-sm">+</button>
+                                <button onclick="changeFlatZoom(1/1.15)" class="w-8 h-8 bg-white border border-slate-300 rounded hover:bg-slate-100 font-bold text-slate-600 text-lg flex items-center justify-center shadow-sm">-</button>
+                            </div>
+                        </div>
+                        <div class="hidden print-only text-[10px] font-bold uppercase border-b border-slate-300 px-2 py-0.5">Flat Pattern Layout</div>
+                        <canvas id="flatCanvas" width="950" height="850" class="w-full pattern-bg select-none flex-1"></canvas>
+                    </div>
+                </div>
+
+                <!-- Screen Only Cut List -->
+                <div class="bg-slate-800 text-white p-4 rounded-lg shadow no-print flex flex-wrap justify-between items-center gap-4">
+                    <div class="flex flex-wrap gap-8">
+                        <div>
+                            <span class="text-slate-400 text-xs block uppercase" id="maleOutLabel">Male Flat</span>
+                            <span id="maleTotalLength" class="text-xl font-bold font-mono">--</span>
+                        </div>
+                        <div id="maleLowerResultRow" class="hidden">
+                            <span class="text-cyan-300 text-xs block uppercase">Male Lower Flat</span>
+                            <span id="maleLowerTotalLength" class="text-xl font-bold font-mono text-cyan-400">--</span>
+                        </div>
+                        <div id="femaleResultRow" class="hidden">
+                            <span class="text-red-300 text-xs block uppercase" id="femaleOutLabel">Female Flat</span>
+                            <span id="femaleTotalLength" class="text-xl font-bold font-mono text-red-400">--</span>
+                        </div>
+                        <div id="femaleLowerResultRow" class="hidden">
+                            <span class="text-rose-300 text-xs block uppercase">Female Lower Flat</span>
+                            <span id="femaleLowerTotalLength" class="text-xl font-bold font-mono text-rose-400">--</span>
+                        </div>
+                        <div id="fasciaResultRow" class="hidden">
+                            <span class="text-orange-300 text-xs block uppercase" id="fasciaResultLabel">Fascia Flat</span>
+                            <span id="fasciaTotalLength" class="text-xl font-bold font-mono text-orange-400">--</span>
+                        </div>
+                        <div id="femaleFasciaResultRow" class="hidden">
+                            <span class="text-purple-300 text-xs block uppercase">Female Fascia Flat</span>
+                            <span id="femaleFasciaTotalLength" class="text-xl font-bold font-mono text-purple-400">--</span>
+                        </div>
+                    </div>
+                    <div id="screenRefRow" class="text-right">
+                        <span class="text-slate-400 text-xs block uppercase">Drawing Reference</span>
+                        <span id="screenRefOut" class="text-sm font-mono font-bold text-amber-300">--</span>
+                    </div>
+                </div>
+
+                <!-- Sheet Cutting Pattern Drawing (Page 2 in PDF) -->
+                <div id="cuttingPatternCard" class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden print-cutting-page">
+                    <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-2 no-print">
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-700">Sheet Cutting Pattern</h3>
+                            <p class="text-[11px] text-slate-400">2D nested part layout per sheet &bull; Hatched area = offcut</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer select-none">
+                                <input type="checkbox" id="printCuttingCheck" checked class="w-3.5 h-3.5 text-blue-600 rounded focus:ring-blue-500">
+                                <span>Include in PDF (Page 2)</span>
+                            </label>
+                            <button id="downloadCuttingSvgBtn" type="button" class="px-2.5 py-1 bg-white border border-slate-300 rounded hover:bg-slate-100 font-semibold text-slate-700 text-xs shadow-sm transition">
+                                &#8681; SVG
+                            </button>
+                            <span id="cuttingPatternBadge" class="text-[11px] font-mono font-semibold text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-200">0 Sheets</span>
+                        </div>
+                    </div>
+                    <div class="hidden print-only-flex justify-between items-center border-b-2 border-black px-2 py-1 mb-1 text-xs">
+                        <span class="font-bold uppercase text-[10px]">Sheet Cutting Pattern</span>
+                        <div class="flex gap-4">
+                            <span><strong class="text-[9px] uppercase text-slate-500">Drawing Ref:</strong> <span id="printCuttingUserRef" class="font-mono font-bold">—</span></span>
+                            <span><strong class="text-[9px] uppercase text-slate-500">Unique ID:</strong> <span id="printCuttingUniqueId" class="font-mono font-bold">--</span></span>
+                        </div>
+                    </div>
+                    <div id="cuttingPatternContainer" class="p-4"></div>
+                </div>
+
+                <!-- Screen Only Sheet Nesting & Costing Table (Excluded from PDF) -->
+                <div class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden no-print">
+                    <div class="bg-slate-50 px-4 py-2.5 border-b border-slate-200 flex justify-between items-center">
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-700">Sheet Nesting &amp; Material Cost</h3>
+                            <p class="text-[11px] text-slate-400">Uses fewest sheets &amp; single-piece widths whenever possible, then optimizes cost</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] uppercase font-bold text-slate-400 block">Total Material Cost</span>
+                            <span id="totalMaterialCost" class="text-lg font-bold font-mono text-emerald-700">£0.00</span>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <table class="w-full text-left text-xs">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-slate-500 uppercase text-[10px]">
+                                    <th class="pb-2 pr-3">Stock Code</th>
+                                    <th class="pb-2 pr-3">Description</th>
+                                    <th class="pb-2 pr-3 text-center">Qty Req</th>
+                                    <th class="pb-2 pr-3">Nested Parts on Sheet</th>
+                                    <th class="pb-2 pr-3 text-right">Unit Cost</th>
+                                    <th class="pb-2 text-right">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody id="nestingTableBody" class="divide-y divide-slate-100 font-mono text-slate-700">
+                            </tbody>
+                        </table>
+                        <p id="nestingWarning" class="hidden mt-2 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-3 py-1.5 font-medium"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Pop-Up Modal -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-[1px] p-4 no-print">
+        <div class="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-3.5 bg-slate-50 border-b border-slate-200 shrink-0">
+                <div class="flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-slate-700"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    <h3 class="font-bold text-slate-800">Hood, Bend &amp; Sheet Catalog Settings</h3>
+                </div>
+                <button id="closeSettingsX" type="button" class="text-slate-400 hover:text-slate-700 text-xl font-bold leading-none px-1">&times;</button>
+            </div>
+
+            <div class="p-5 space-y-6 overflow-y-auto">
+                <div>
+                    <h4 class="text-xs font-bold uppercase text-slate-500 mb-3 tracking-wide">Hood &amp; Bend Parameters</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div class="p-3 bg-teal-50/60 border border-teal-200 rounded-lg transition" id="setbackContainer">
+                            <label class="block text-[11px] font-bold uppercase text-teal-800 mb-1">
+                                Wall Setback
+                                <span id="setbackEvoNote" class="hidden text-[10px] font-semibold text-amber-600 normal-case block">(Ignored - Evo fixed)</span>
+                            </label>
+                            <div class="flex items-center">
+                                <input type="number" id="setbackInput" value="110" step="1" min="0" class="w-full p-1.5 bg-white border border-teal-200 text-teal-900 rounded focus:outline-none focus:ring-2 focus:ring-teal-500 font-mono font-bold text-sm disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed">
+                                <span class="ml-1.5 text-xs text-slate-500">mm</span>
+                            </div>
+                            <p id="setbackHint" class="text-[10px] text-slate-500 mt-1">Wall to Lip distance</p>
+                        </div>
+
+                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg transition" id="lipContainer">
+                            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">
+                                Lip Downstand
+                                <span id="lipEvoNote" class="hidden text-[10px] font-semibold text-amber-600 normal-case block">(Ignored - Evo 30 mm)</span>
+                            </label>
+                            <div class="flex items-center">
+                                <input type="number" id="lipInput" value="30" step="1" min="15" class="w-full p-1.5 bg-white border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm text-slate-900 disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed">
+                                <span class="ml-1.5 text-xs text-slate-500">mm</span>
+                            </div>
+                            <p class="text-[10px] text-slate-400 mt-1">Min 15 mm vertical drop</p>
+                        </div>
+
+                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Bend Radius (Int)</label>
+                            <div class="flex items-center">
+                                <input type="number" id="radiusInput" value="3.0" step="0.1" min="0.1" class="w-full p-1.5 bg-white border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm text-slate-900">
+                                <span class="ml-1.5 text-xs text-slate-500">mm</span>
+                            </div>
+                            <p class="text-[10px] text-slate-400 mt-1">Internal folder radius</p>
+                        </div>
+
+                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                            <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Offset (Gap)</label>
+                            <div class="flex items-center">
+                                <input type="number" id="gapInput" value="1.0" step="0.1" min="0.1" class="w-full p-1.5 bg-white border border-slate-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm text-slate-900">
+                                <span class="ml-1.5 text-xs text-slate-500">mm</span>
+                            </div>
+                            <p class="text-[10px] text-slate-400 mt-1">Male to Female gap</p>
+                        </div>
+                    </div>
+
+                    <!-- Powder Coating Plant Limitation Override -->
+                    <label class="mt-3 flex items-start gap-3 p-3 bg-amber-50/70 border border-amber-200 rounded-lg cursor-pointer hover:bg-amber-100/60 transition">
+                        <input type="checkbox" id="unrestrictPowderLimitCheck" class="mt-0.5 w-4 h-4 text-amber-600 rounded focus:ring-amber-500">
+                        <div>
+                            <span class="block text-xs font-bold text-amber-950 uppercase">Unrestrict Powder Coating Plant Limit (&gt; 450 mm End Plate)</span>
+                            <span class="block text-[11px] text-amber-800 mt-0.5">By default, 3-sided hoods with an end plate above 450 mm automatically split into 2 sections (Upper &amp; Lower) for powder coating clearance. Tick to allow single-piece hoods above 450 mm when a sheet fits.</span>
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Stocked Sheets Catalog Editor -->
+                <div class="border-t border-slate-200 pt-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <div>
+                            <h4 class="text-xs font-bold uppercase text-slate-600 tracking-wide">Stocked Sheet Sizes</h4>
+                            <p class="text-[11px] text-slate-400">Untick a sheet to exclude/remove it. Edit prices or add new sizes below, then save.</p>
+                        </div>
+                    </div>
+
+                    <div class="border border-slate-200 rounded-lg overflow-hidden">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 border-b border-slate-200 text-[10px] uppercase text-slate-500">
+                                <tr>
+                                    <th class="py-2 px-3 w-10 text-center">Use</th>
+                                    <th class="py-2 px-2">Stock Code</th>
+                                    <th class="py-2 px-2">Thk</th>
+                                    <th class="py-2 px-2">Sheet Size</th>
+                                    <th class="py-2 px-2">Description</th>
+                                    <th class="py-2 px-3 text-right w-28">Cost (£)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stockSettingsTableBody" class="divide-y divide-slate-100">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="mt-3">
+                        <button id="showAddSheetBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100 text-xs font-bold transition">
+                            <span class="text-base leading-none">+</span>
+                            <span>Add New Sheet Size</span>
+                        </button>
+
+                        <div id="addSheetFormRow" class="hidden mt-3 p-3.5 bg-slate-50 border border-blue-200 rounded-lg space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold uppercase text-blue-900">New Stock Sheet Details</span>
+                                <button id="cancelAddSheetBtn" type="button" class="text-xs text-slate-500 hover:text-slate-800">Cancel</button>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
+                                <div class="col-span-1">
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Stock Code</label>
+                                    <input id="newSheetCode" type="text" placeholder="e.g. CS968S0" class="w-full p-1.5 bg-white border border-slate-300 rounded font-mono text-xs text-slate-900">
+                                </div>
+                                <div class="col-span-1">
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Thickness</label>
+                                    <select id="newSheetThick" class="w-full p-1.5 bg-white border border-slate-300 rounded text-xs font-medium text-slate-900">
+                                        <option value="0.9">0.9 mm</option>
+                                        <option value="1.5">1.5 mm</option>
+                                    </select>
+                                </div>
+                                <div class="col-span-1">
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Length (mm)</label>
+                                    <input id="newSheetLen" type="number" step="1" min="100" placeholder="4000" class="w-full p-1.5 bg-white border border-slate-300 rounded font-mono text-xs text-slate-900">
+                                </div>
+                                <div class="col-span-1">
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Width (mm)</label>
+                                    <input id="newSheetWid" type="number" step="1" min="100" placeholder="1000" class="w-full p-1.5 bg-white border border-slate-300 rounded font-mono text-xs text-slate-900">
+                                </div>
+                                <div class="col-span-1">
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Cost (£)</label>
+                                    <input id="newSheetCost" type="number" step="0.01" min="0" placeholder="32.00" class="w-full p-1.5 bg-white border border-slate-300 rounded font-mono text-xs text-slate-900">
+                                </div>
+                                <div class="col-span-2 sm:col-span-6">
+                                    <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Description</label>
+                                    <div class="flex gap-2">
+                                        <input id="newSheetDesc" type="text" placeholder="e.g. 0.9mm Galvanised Steel Sheet 4m x 1m" class="flex-1 p-1.5 bg-white border border-slate-300 rounded text-xs text-slate-900">
+                                        <button id="confirmAddSheetBtn" type="button" class="px-4 py-1.5 bg-blue-600 text-white rounded text-xs font-bold hover:bg-blue-700 transition shrink-0">Add Sheet</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <p id="addSheetError" class="hidden text-[11px] text-red-600 font-semibold"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-between items-center gap-3 shrink-0">
+                <span id="settingsSaveStatus" class="text-xs text-slate-500">Changes apply immediately &amp; save to browser storage.</span>
+                <div class="flex items-center gap-2">
+                    <button id="saveConfigBtn" type="button" class="px-4 py-2 bg-emerald-600 text-white text-xs sm:text-sm font-bold rounded-lg hover:bg-emerald-700 transition flex items-center gap-1.5 shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                        <span>Save &amp; Download config.js</span>
+                    </button>
+                    <button id="closeSettingsDone" type="button" class="px-4 py-2 bg-slate-800 text-white text-xs sm:text-sm font-bold rounded-lg hover:bg-slate-700 transition">Done</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inline Floating Dimension Editor -->
+    <input id="inlineDimEditor" type="number" step="0.5" min="15" class="hidden fixed z-50 w-24 px-2 py-1 text-xs font-mono font-bold text-center bg-white border-2 border-blue-600 rounded shadow-lg outline-none text-slate-900 no-print">
+
+    <script src="js/config.js"></script>
+    <script src="js/nesting.js"></script>
+    <script src="js/drawings.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

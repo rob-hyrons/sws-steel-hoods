@@ -1,0 +1,161 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;600&family=Inter:wght@400;600;700&display=swap');
+
+body {
+    font-family: 'Inter', sans-serif;
+}
+
+.mono {
+    font-family: 'Roboto Mono', monospace;
+}
+
+canvas {
+    background-color: #ffffff;
+}
+
+.pattern-bg {
+    background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+/* PDF / Print Styling — Page 1: Profile, Plan & Flat Pattern | Page 2: Cutting Pattern */
+@media print {
+    @page {
+        margin: 0;
+        size: A4 landscape;
+    }
+
+    html, body {
+        background: white !important;
+        padding: 7mm !important;
+        margin: 0 !important;
+        color: black !important;
+        height: 100% !important;
+        box-sizing: border-box !important;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    .print-only {
+        display: block !important;
+    }
+
+    .print-only-flex {
+        display: flex !important;
+    }
+
+    .app-shell {
+        max-width: 100% !important;
+        margin: 0 !important;
+    }
+
+    .main-layout-grid,
+    .drawings-column {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    header {
+        border-bottom: 1.5px solid #000 !important;
+        margin-bottom: 5px !important;
+        padding-bottom: 4px !important;
+    }
+
+    .print-summary-bar {
+        display: none !important;
+    }
+
+    .print-drawings-row {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 6px !important;
+        align-items: stretch !important;
+        height: 178mm !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .left-drawings-col {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 5px !important;
+        height: 100% !important;
+    }
+
+    .canvas-container {
+        border: 1px solid #000 !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 3px !important;
+        border-radius: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+
+    .profile-card-print {
+        height: 122mm !important;
+    }
+
+    .plan-card-print {
+        height: 54mm !important;
+    }
+
+    .flat-card-print {
+        height: 178mm !important;
+    }
+
+    .profile-card-print canvas {
+        width: 100% !important;
+        height: auto !important;
+        max-height: 113mm !important;
+        object-fit: contain !important;
+        margin: auto 0 !important;
+    }
+
+    .plan-card-print canvas {
+        width: 100% !important;
+        height: auto !important;
+        max-height: 45mm !important;
+        object-fit: contain !important;
+        margin: auto 0 !important;
+    }
+
+    .flat-card-print canvas {
+        width: 100% !important;
+        height: auto !important;
+        max-height: 169mm !important;
+        object-fit: contain !important;
+        margin: auto 0 !important;
+    }
+
+    /* Page 2: Sheet Cutting Pattern */
+    .print-cutting-page {
+        page-break-before: always !important;
+        break-before: page !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        border: 1px solid #000 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        margin-top: 0 !important;
+        padding: 4px !important;
+    }
+
+    .print-cutting-page #cuttingPatternContainer {
+        padding: 4px !important;
+    }
+
+    .print-cutting-page svg {
+        display: block !important;
+        width: 100% !important;
+        height: auto !important;
+        max-height: 174mm !important;
+        border: none !important;
+    }
+}
